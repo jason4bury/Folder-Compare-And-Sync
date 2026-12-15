@@ -1,0 +1,21 @@
+{
+  "AppName": "Folder Compare and Sync",
+  "EntryScript": "src\\Folder-Compare-And-Sync.ps1",
+  "Icon": "assets\\Folder-Compare-And-Sync.ico",
+  "Side": "Home",
+  "Description": "PowerShell/WPF tool for comparing two folders and copying across what is missing or newer",
+  "RequireAdmin": false,
+  "Release": {
+    "Files": {
+      "Folder-Compare-And-Sync.ps1": "src\\Folder-Compare-And-Sync.ps1",
+      "New-FolderCompareAndSyncShortcut.ps1": "src\\New-FolderCompareAndSyncShortcut.ps1",
+      "Folder Compare and Sync.cmd": "release\\Folder Compare and Sync.cmd",
+      "assets\\Folder-Compare-And-Sync.ico": "assets\\Folder-Compare-And-Sync.ico",
+      "assets\\Folder-Compare-And-Sync.png": "assets\\Folder-Compare-And-Sync.png",
+      "README.md": "README.md",
+      "CHANGELOG.md": "CHANGELOG.md",
+      "LICENSE": "LICENSE"
+    },
+    "Shortcut": "New-FolderCompareAndSyncShortcut.ps1"
+  }
+}
