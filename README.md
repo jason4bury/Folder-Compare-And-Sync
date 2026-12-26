@@ -6,7 +6,7 @@
 
 Compare two folders and copy across what is missing or newer.
 
-![Version](https://img.shields.io/badge/version-v1.00-blue) ![Platform](https://img.shields.io/badge/platform-Windows-0078D6) ![PowerShell](https://img.shields.io/badge/PowerShell-5.1-5391FE) ![Licence](https://img.shields.io/badge/licence-MIT-green) ![Last commit](https://img.shields.io/github/last-commit/jason4bury/Folder-Compare-And-Sync)
+![Version](https://img.shields.io/badge/version-v1.01-blue) ![Platform](https://img.shields.io/badge/platform-Windows-0078D6) ![PowerShell](https://img.shields.io/badge/PowerShell-5.1-5391FE) ![Licence](https://img.shields.io/badge/licence-MIT-green) ![Last commit](https://img.shields.io/github/last-commit/jason4bury/Folder-Compare-And-Sync)
 
 ## ✨ Features
 
@@ -35,7 +35,7 @@ Folder Compare and Sync is a PowerShell/WPF tool that looks through two folders,
 - Read access to both folders, and write access to the side you copy to. Network folders (`\\server\share` or a mapped drive) work.
 ## 📦 Installation
 
-1. Download `Folder-Compare-and-Sync-v1.00.zip` from the [latest release](../../releases/latest) and unzip it wherever you like to keep it.
+1. Download `Folder-Compare-and-Sync-v1.01.zip` from the [latest release](../../releases/latest) and unzip it wherever you like to keep it.
 2. Double-click **Folder Compare and Sync.cmd** in the unzipped folder. It makes a **Folder Compare and Sync** shortcut there and in the Start menu, and starts the tool. From then on, use the shortcut, the Start menu or a pinned taskbar button.
 
 Nothing is installed and no Windows settings are changed. The shortcut runs the script with PowerShell's execution policy bypassed for that run only.

@@ -34,7 +34,7 @@ $ErrorActionPreference = 'Stop'
 # The version lives here and in CHANGELOG.md; Build.cmd stops if they disagree.
 # Two-digit minor: 1.00, 1.01 ... 1.10. The release folder is "Folder Compare and Sync v<version>".
 $script:AppName     = 'Folder Compare and Sync'
-$script:AppVersion  = '1.00'
+$script:AppVersion  = '1.01'
 $script:Description = 'PowerShell/WPF tool for comparing two folders and copying across what is missing or newer'
 $script:Copyright   = 'Copyright (c) 2026 Jason Rhodes'
 $script:RepoUrl     = 'https://github.com/jason4bury/Folder-Compare-And-Sync'
@@ -289,7 +289,7 @@ function Test-DarkLook {
         'Dark' { return $true }
         'System' {
             try { return ([int](Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize' -Name AppsUseLightTheme -ErrorAction Stop).AppsUseLightTheme -eq 0) }
-            catch { return $false }
+            catch { return $false }   # no Windows look setting to read: use the light look
         }
         default { return $false }
     }
@@ -1194,7 +1194,7 @@ function Show-Problems([string]$Heading) {
 # ---------------------------------------------------------------------------
 function Test-NetworkPath([string]$Path) {
     if ($Path.StartsWith('\\')) { return $true }
-    try { return ((New-Object IO.DriveInfo ([IO.Path]::GetPathRoot($Path))).DriveType -eq 'Network') } catch { return $false }
+    try { return ((New-Object IO.DriveInfo ([IO.Path]::GetPathRoot($Path))).DriveType -eq 'Network') } catch { return $false }   # not a path Windows can name a drive for: treated as local
 }
 
 function Get-FreeSpace([string]$Path) {
