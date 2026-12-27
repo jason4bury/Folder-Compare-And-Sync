@@ -34,7 +34,7 @@ $ErrorActionPreference = 'Stop'
 # The version lives here and in CHANGELOG.md; Build.cmd stops if they disagree.
 # Two-digit minor: 1.00, 1.01 ... 1.10. The release folder is "Folder Compare and Sync v<version>".
 $script:AppName     = 'Folder Compare and Sync'
-$script:AppVersion  = '1.01'
+$script:AppVersion  = '1.02'
 $script:Description = 'PowerShell/WPF tool for comparing two folders and copying across what is missing or newer'
 $script:Copyright   = 'Copyright (c) 2026 Jason Rhodes'
 $script:RepoUrl     = 'https://github.com/jason4bury/Folder-Compare-And-Sync'
@@ -770,62 +770,118 @@ if ($env:FCS_AUTO_ANSWER) {
 #  Help
 # ---------------------------------------------------------------------------
 $script:HelpText = @'
-WHAT IT DOES
+=== Getting started
+## What it does
 Folder Compare and Sync looks through two folders, for example your music folder and its copy on the NAS, and shows what's different: files only on one side, files that are newer on one side, and files that look the same. Then it copies across what you tick.
-
-COMPARING
+## Comparing
 Choose the folder on the left and the folder on the right (Browse, or type or paste a path, including network paths like \\NAS\Music), then press Compare. Folders inside them are looked through too. It can take a while for a big folder on a network drive; the bar at the bottom shows how it's going and Cancel stops it.
-Files count as the same when they have the same name, size and date. Times within 2 seconds count as the same, because some drives (memory cards, many NAS boxes) only keep times to 2 seconds; untick this if you want exact times. Tick Also compare what's inside files to read every same-size file on both sides and compare the contents too; it's slow, but it catches files that changed without their date changing.
+## When files count as the same
+- Files count as the same when they have the same name, size and date.
+- Times within 2 seconds count as the same, because some drives (memory cards, many NAS boxes) only keep times to 2 seconds; untick this if you want exact times.
+- Tick Also compare what's inside files to read every same-size file on both sides and compare the contents too; it's slow, but it catches files that changed without their date changing.
+## Skip these
 Skip these leaves out files and folders whose names match, separated by semicolons. * stands for any letters, so *.tmp skips every .tmp file. Thumbs.db, desktop.ini, .DS_Store and Windows' own Recycle Bin and System Volume Information folders are skipped already.
 
-THE RESULTS
+=== Results and copying
+## The results
 The buttons above the list show each kind of difference with how many files and how big they are. Click one to see those files:
-Only on the left, Only on the right: the file isn't on the other side at all.
-Newer on the left, Newer on the right: both sides have it, and this side's copy was changed later.
-Different: both sides have it with the same date but a different size (or different contents).
-Same: nothing to do.
+- Only on the left, Only on the right: the file isn't on the other side at all.
+- Newer on the left, Newer on the right: both sides have it, and this side's copy was changed later.
+- Different: both sides have it with the same date but a different size (or different contents).
+- Same: nothing to do.
 Click a column heading to sort by it. Right-click a file to open its folder on either side.
-
-COPYING AND TIDYING
+## Copying and tidying
 Every file in the list has a tick box; the files you see start ticked, and Tick all and Tick none at the bottom change the whole list you're looking at. Then:
-Copy to the right copies ticked files from the left to the right (a newer copy replaces the older one). Copy to the left does the opposite.
-Recycle on the left or Recycle on the right moves ticked files on that side to the Recycle Bin. Network drives have no Recycle Bin, so there the app tells you first that they'll be deleted for good.
-Sync both ways (at the top) copies everything that's missing or older on either side to the other side in one go, and never deletes anything.
+- Copy to the right copies ticked files from the left to the right (a newer copy replaces the older one). Copy to the left does the opposite.
+- Recycle on the left or Recycle on the right moves ticked files on that side to the Recycle Bin. Network drives have no Recycle Bin, so there the app tells you first that they'll be deleted for good.
+- Sync both ways (at the top) copies everything that's missing or older on either side to the other side in one go, and never deletes anything.
+## Safe copying
 The app always says how many files and how much space before it starts, and checks there's room. Files are copied with their dates kept, and a file is only put in place once it has copied completely, so a cancelled or failed copy never leaves half a file behind.
 
-SAVED PAIRS
-Save pair keeps the two folders and the skip list under a name, so you can pick them again next time from Saved pairs. Remove takes the chosen pair off the list (no files are touched).
-
-LOOK
+=== More
+## Saved pairs
+- Save pair keeps the two folders and the skip list under a name, so you can pick them again next time from Saved pairs.
+- Remove takes the chosen pair off the list (no files are touched).
+## Look
 Light, Dark or the same as Windows, at the bottom right. The new look is used the next time the app starts.
-
-WHERE YOUR SETTINGS ARE KEPT
+## Where your settings are kept
 On this PC in %APPDATA%\Folder Compare and Sync: settings.json (the look and the last folders), pairs.json (saved pairs) and a log of what was copied and recycled. About shows the full path. Nothing is sent anywhere.
 '@
 
 function Show-Help {
+    <# Help, one page per topic (buttons along the top). -Topic opens a page, such as More. #>
+    param([string]$Topic = 'Getting started', $Owner = $script:Window)
     $x = @'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Width="800" Height="740" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
-        FontFamily="Segoe UI" FontSize="13.5" Background="{Card}" Foreground="{Ink}">
+        Width="1100" Height="880" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
+        FontFamily="Segoe UI" FontSize="14.5" Background="{Card}" Foreground="{Ink}">
   <Window.Resources>
 STYLES
   </Window.Resources>
-  <DockPanel Margin="22,18,22,16">
+  <DockPanel Margin="24,18,24,16">
+    <WrapPanel x:Name="HelpTabs" DockPanel.Dock="Top" Margin="0,0,0,14"/>
     <Button x:Name="HelpClose" DockPanel.Dock="Bottom" Content="Close" HorizontalAlignment="Right" MinWidth="80" Margin="0,14,0,0" IsCancel="True" IsDefault="True"/>
-    <ScrollViewer VerticalScrollBarVisibility="Auto"><TextBlock x:Name="HelpText" TextWrapping="Wrap" LineHeight="21" Margin="0,0,10,0"/></ScrollViewer>
+    <Border BorderBrush="{Line}" BorderThickness="0,1,0,0" Padding="0,10,0,0">
+      <ScrollViewer x:Name="HelpScroll" VerticalScrollBarVisibility="Auto"><StackPanel x:Name="HelpHost" Margin="0,0,14,0" MaxWidth="880" HorizontalAlignment="Left"/></ScrollViewer>
+    </Border>
   </DockPanel>
 </Window>
 '@
-    $w = New-XamlWindow $x $script:Window
+    $w = New-XamlWindow $x $Owner
     $w.Title = "$script:AppName Help"
-    $tb = $w.FindName('HelpText')
+    $pages = [ordered]@{}
+    $name = ''
     foreach ($line in ($script:HelpText -split "`r?`n")) {
-        if ($tb.Inlines.Count) { $tb.Inlines.Add((New-Object Windows.Documents.LineBreak)) }
-        $run = New-Object Windows.Documents.Run $line
-        if ($line -cmatch '^[A-Z][A-Z ,?]+$') { $run.FontWeight = 'SemiBold'; $run.Foreground = Get-Brush 'Accent' }
-        $tb.Inlines.Add($run)
+        if ($line -match '^=== (.+)$') { $name = $Matches[1]; $pages[$name] = New-Object System.Collections.Generic.List[string]; continue }
+        if ($name) { $pages[$name].Add($line) }
     }
+    $state = @{ Window = $w; Pages = $pages; Host = $w.FindName('HelpHost'); Scroll = $w.FindName('HelpScroll'); Tabs = $w.FindName('HelpTabs'); Buttons = @{} }
+    $state.Show = {
+        param($st, [string]$Page)
+        $hostPanel = $st.Host
+        $hostPanel.Children.Clear()
+        foreach ($k in $st.Buttons.Keys) {
+            $b = $st.Buttons[$k]
+            if ($k -eq $Page) { $b.Style = $st.Window.FindResource('Accent') } else { $b.ClearValue([Windows.FrameworkElement]::StyleProperty) }
+        }
+        $title = New-Object Windows.Controls.TextBlock
+        $title.Text = $Page; $title.FontSize = 22; $title.FontWeight = 'SemiBold'; $title.Margin = '0,0,0,4'
+        [void]$hostPanel.Children.Add($title)
+        foreach ($line in $st.Pages[$Page]) {
+            if (-not $line.Trim()) { continue }
+            $tb = New-Object Windows.Controls.TextBlock
+            $tb.TextWrapping = 'Wrap'; $tb.LineHeight = 22
+            if ($line -match '^## (.+)$') {
+                $tb.Text = $Matches[1]; $tb.FontWeight = 'SemiBold'; $tb.FontSize = 16; $tb.Foreground = Get-Brush 'Accent'; $tb.Margin = '0,16,0,6'
+                [void]$hostPanel.Children.Add($tb); continue
+            }
+            $mark = ''
+            if ($line -match '^(\d+)\. (.+)$') { $mark = "$($Matches[1])."; $line = $Matches[2] }
+            elseif ($line -match '^- (.+)$') { $mark = [string][char]0x2022; $line = $Matches[1] }
+            if ($mark) {
+                $row = New-Object Windows.Controls.DockPanel
+                $row.Margin = '6,2,0,4'
+                $m = New-Object Windows.Controls.TextBlock
+                $m.Text = $mark; $m.Width = 26; $m.Foreground = Get-Brush 'Accent'; $m.FontWeight = 'SemiBold'; $m.LineHeight = 22
+                [Windows.Controls.DockPanel]::SetDock($m, 'Left')
+                $tb.Text = $line
+                [void]$row.Children.Add($m); [void]$row.Children.Add($tb)
+                [void]$hostPanel.Children.Add($row); continue
+            }
+            $tb.Text = $line; $tb.Margin = '0,0,0,6'
+            [void]$hostPanel.Children.Add($tb)
+        }
+        $st.Scroll.ScrollToTop()
+    }
+    foreach ($p in $pages.Keys) {
+        $b = New-Object Windows.Controls.Button
+        $b.Content = $p; $b.Margin = '0,0,8,8'; $b.MinWidth = 90; $b.Tag = @{ St = $state; Page = $p }
+        $b.Add_Click({ & $this.Tag.St.Show $this.Tag.St $this.Tag.Page })
+        $state.Buttons[$p] = $b
+        [void]$state.Tabs.Children.Add($b)
+    }
+    if (-not $pages.Contains($Topic)) { $Topic = @($pages.Keys)[0] }
+    & $state.Show $state $Topic
     $w.FindName('HelpClose').Add_Click({ [Windows.Window]::GetWindow($this).Close() })
     [void]$w.ShowDialog()
 }
